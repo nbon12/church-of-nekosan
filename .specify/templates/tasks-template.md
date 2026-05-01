@@ -95,8 +95,8 @@ Examples of foundational tasks (adjust based on your project):
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T020 [P] [US1] Contract test for [endpoint] in backend/tests/Contract/[Name]Tests.cs
-- [ ] T021 [P] [US1] xUnit/Testcontainers integration test for [user journey], tenant isolation, and authorization in backend/tests/Integration/[Name]Tests.cs
+- [ ] T020 [P] [US1] xUnit Theory contract test for [endpoint] data variations with unique/scoped test data in backend/tests/Contract/[Name]Tests.cs
+- [ ] T021 [P] [US1] xUnit Theory/Testcontainers integration test for [user journey], tenant isolation, and authorization data variations with parallel/rerun-safe setup in backend/tests/Integration/[Name]Tests.cs
 
 ### Implementation for User Story 1
 
@@ -120,8 +120,8 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Tests for User Story 2 (OPTIONAL - only if tests requested) ⚠️
 
-- [ ] T029 [P] [US2] Contract test for [endpoint] in backend/tests/Contract/[Name]Tests.cs
-- [ ] T030 [P] [US2] xUnit/Testcontainers integration test for [user journey] in backend/tests/Integration/[Name]Tests.cs
+- [ ] T029 [P] [US2] xUnit Theory contract test for [endpoint] data variations with unique/scoped test data in backend/tests/Contract/[Name]Tests.cs
+- [ ] T030 [P] [US2] xUnit Theory/Testcontainers integration test for [user journey] data variations with parallel/rerun-safe setup in backend/tests/Integration/[Name]Tests.cs
 
 ### Implementation for User Story 2
 
@@ -142,8 +142,8 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Tests for User Story 3 (OPTIONAL - only if tests requested) ⚠️
 
-- [ ] T035 [P] [US3] Contract test for [endpoint] in backend/tests/Contract/[Name]Tests.cs
-- [ ] T036 [P] [US3] xUnit/Testcontainers integration test for [user journey] in backend/tests/Integration/[Name]Tests.cs
+- [ ] T035 [P] [US3] xUnit Theory contract test for [endpoint] data variations with unique/scoped test data in backend/tests/Contract/[Name]Tests.cs
+- [ ] T036 [P] [US3] xUnit Theory/Testcontainers integration test for [user journey] data variations with parallel/rerun-safe setup in backend/tests/Integration/[Name]Tests.cs
 
 ### Implementation for User Story 3
 
@@ -167,6 +167,8 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX Code cleanup and refactoring
 - [ ] TXXX Performance optimization across all stories
 - [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
+- [ ] TXXX Review backend tests use xUnit Theories for repeated data variations
+- [ ] TXXX Review tests for parallel safety, rerun safety, unique data, scoped resources, cleanup, and idempotent setup
 - [ ] TXXX Security hardening, rate-limit review, and untrusted-content validation
 - [ ] TXXX Accessibility pass for keyboard access, labels, and validation messages
 - [ ] TXXX API contract review for pagination defaults/max limits, UTC dates, IDs, and cacheability

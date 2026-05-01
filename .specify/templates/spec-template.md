@@ -120,8 +120,9 @@
   and auditability requirements]
 - **Accessibility**: [Keyboard access, labels, validation messages, and WCAG 2.1 AA targets]
 - **Quality gates**: [Relevant files requiring 95% coverage, Sonar static analysis expectations,
-  xUnit/.NET Testcontainers expectations, Serilog logging expectations, and focused
-  vertical-slice or justified cross-cutting PR scope]
+  xUnit/.NET Testcontainers expectations, Theory data variations to cover, how tests remain
+  safe with parallel tests and prior test-run artifacts, Serilog logging expectations, and
+  focused vertical-slice or justified cross-cutting PR scope]
 
 ## Success Criteria *(mandatory)*
 

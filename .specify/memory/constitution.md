@@ -1,22 +1,20 @@
 <!--
 Sync Impact Report
 ==================
-Version change: 1.3.0 -> 1.4.0
-Modified principles: Added .NET API framework, Swagger/OpenAPI, migration,
-  Neon connection management, testing, and logging requirements.
+Version change: 1.5.0 -> 1.6.0
+Modified principles: Added parallel-safe and rerun-safe test requirements.
 Added sections: None in this amendment.
 Removed sections: None in this amendment.
 Templates requiring updates:
-  .specify/templates/plan-template.md updated (API/runtime/testing gates)
-  .specify/templates/spec-template.md updated (Swagger/API implementation prompt)
-  .specify/templates/tasks-template.md updated (FastEndpoints, Swagger, migrations,
-    Neon pooling, xUnit/Testcontainers, Serilog task prompts)
+  .specify/templates/plan-template.md updated (parallel/rerun-safe testing gate)
+  .specify/templates/spec-template.md updated (parallel/rerun-safe test prompt)
+  .specify/templates/tasks-template.md updated (parallel/rerun-safe test task prompts)
 Follow-up TODOs: None
 -->
 
 # Church of Nekosan Constitution
 
-**Version**: 1.4.0 | **Ratified**: 2026-05-01 | **Last Amended**: 2026-05-01
+**Version**: 1.6.0 | **Ratified**: 2026-05-01 | **Last Amended**: 2026-05-01
 **Authors**: Project maintainers
 
 ## 1. Project Purpose
@@ -304,6 +302,11 @@ All tests that touch the database MUST run inside a PostgreSQL **transaction tha
 after the test (or use an equivalent pattern approved in writing). This ensures isolation,
 safe parallelism, and no cross-test contamination.
 
+Tests MUST be written with the assumption that other tests are running in parallel and that
+previous test runs may have created data, containers, files, messages, or other artifacts.
+Tests MUST use unique data, scoped resources, transactions, cleanup, or idempotent setup so
+they do not depend on a clean global environment.
+
 **Example (C# + EF Core):**
 
 ```csharp
@@ -336,6 +339,15 @@ Tests MUST be written **before** implementation where this constitution applies 
 - Non-compiling tests MAY be temporarily commented with a clear path to restore them.
 - Implementation MUST proceed in **red -> green** cycles until tests pass.
 
+### 2.5 Data-varied tests with Theories
+
+Tests that validate the same behavior across multiple input values, roles, religions,
+pagination boundaries, authorization states, validation cases, or error cases MUST use
+xUnit **Theories** with explicit test data (`InlineData`, `MemberData`, or `ClassData`).
+
+Repeated copy/paste Facts for data variations are prohibited unless a test documents why the
+cases have materially different setup, behavior, or assertions.
+
 ## 3. Repository test constitution
 
 - Repository tests MUST use per-test transaction isolation.
@@ -360,7 +372,8 @@ Tests MUST be written **before** implementation where this constitution applies 
 ## 6. Cross-cutting rules
 
 - **Order independence**, **repeatability**, **single-reason failures**, **data ownership** by
-  each test, and **production faithfulness** for PostgreSQL semantics.
+  each test, **parallel safety**, **rerun safety**, and **production faithfulness** for
+  PostgreSQL semantics.
 
 ## 7. Recommended folder layout
 
