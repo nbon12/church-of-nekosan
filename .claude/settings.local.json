@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:api.anthropic.com)",
+      "Bash(gunzip -c \"/Users/nicholasbonilla/.claude/projects/-Users-nicholasbonilla-code-ChurchOfNekosan/533299aa-b5a2-44d0-a17b-4306f9ccde73/tool-results/webfetch-1777662595850-gjkzo1.bin\")",
+      "Bash(tar -x -O churchofnekosan/chats/chat1.md)",
+      "Bash(tar -t)",
+      "Bash(grep -v \"/$\")",
+      "Bash(tar -x -O \"churchofnekosan/project/Wireframes.html\")"
+    ]
+  }
+}
