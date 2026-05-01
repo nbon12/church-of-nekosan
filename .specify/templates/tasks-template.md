@@ -8,7 +8,9 @@ description: "Task list template for feature implementation"
 **Input**: Design documents from `/specs/[###-feature-name]/`
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
-**Tests**: The examples below include test tasks. Tests are OPTIONAL - only include them if explicitly requested in the feature specification.
+**Tests**: The examples below include test tasks. Per the constitution, applicable backend
+integration tests and frontend unit tests are part of the completion gate; write tests first
+where the testing constitution applies.
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
@@ -49,7 +51,7 @@ description: "Task list template for feature implementation"
 **Purpose**: Project initialization and basic structure
 
 - [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize [language] project with [framework] dependencies
+- [ ] T002 Initialize .NET/FastEndpoints backend and Angular frontend dependencies
 - [ ] T003 [P] Configure linting and formatting tools
 
 ---
@@ -62,12 +64,22 @@ description: "Task list template for feature implementation"
 
 Examples of foundational tasks (adjust based on your project):
 
-- [ ] T004 Setup database schema and migrations framework
-- [ ] T005 [P] Implement authentication/authorization framework
-- [ ] T006 [P] Setup API routing and middleware structure
-- [ ] T007 Create base models/entities that all stories depend on
-- [ ] T008 Configure error handling and logging infrastructure
-- [ ] T009 Setup environment configuration management
+- [ ] T004 Setup strict database migrations framework (PostgreSQL; Neon per env; no manual DB edits)
+- [ ] T005 [P] Implement Auth0 authentication/authorization
+- [ ] T006 [P] Setup FastEndpoints routing, global exception handler, and consistent error responses
+- [ ] T007 Create base models/entities that all stories depend on (shared tables; multi-religion membership)
+- [ ] T008 Configure Docker/Docker Compose for local parity (Postgres service for dev/tests; MinIO if file storage is used)
+- [ ] T009 Setup environment configuration (Dev/Staging/Prod + Cloud Run / Cloudflare settings; Swagger disabled in production)
+- [ ] T010 Define tenant-boundary conventions (`religion_id` or equivalent) for religion-scoped tables
+- [ ] T011 [P] Configure Serilog structured JSON logging, correlation IDs, and health/readiness endpoints
+- [ ] T012 [P] Configure secret management and prevent secrets in images/config
+- [ ] T013 [P] Configure edge/rate-limit/cache policy defaults for Cloudflare-fronted API routes
+- [ ] T014 [P] Configure GitHub Actions Sonar scan required for pull requests
+- [ ] T015 [P] Configure GitHub Actions Codecov reporting and 95% relevant-file coverage gate
+- [ ] T016 [P] Configure Swashbuckle OpenAPI and Swagger UI at `/swagger` for development only
+- [ ] T017 [P] Configure idempotent Cloud Run startup migrations
+- [ ] T018 [P] Configure Neon connection limits, pooling, and short-lived DbContext lifetime
+- [ ] T019 [P] Configure xUnit and .NET Testcontainers for backend integration tests
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -83,17 +95,18 @@ Examples of foundational tasks (adjust based on your project):
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T020 [P] [US1] Contract test for [endpoint] in backend/tests/Contract/[Name]Tests.cs
+- [ ] T021 [P] [US1] xUnit/Testcontainers integration test for [user journey], tenant isolation, and authorization in backend/tests/Integration/[Name]Tests.cs
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T022 [P] [US1] Create [Entity1] model in backend/src/[path]/[Entity1].cs
+- [ ] T023 [P] [US1] Create [Entity2] model in backend/src/[path]/[Entity2].cs
+- [ ] T024 [US1] Implement [Service] in backend/src/[path]/[Service].cs (depends on T022, T023)
+- [ ] T025 [US1] Implement FastEndpoint for [endpoint/feature] in backend/src/[path]/[Endpoint].cs
+- [ ] T026 [US1] Add validation, error handling, and consistent response shape
+- [ ] T027 [US1] Add Serilog structured logging/audit events for sensitive operations
+- [ ] T028 [US1] Verify Swashbuckle documents the endpoint in development Swagger UI
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -107,15 +120,15 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Tests for User Story 2 (OPTIONAL - only if tests requested) ⚠️
 
-- [ ] T018 [P] [US2] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T019 [P] [US2] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T029 [P] [US2] Contract test for [endpoint] in backend/tests/Contract/[Name]Tests.cs
+- [ ] T030 [P] [US2] xUnit/Testcontainers integration test for [user journey] in backend/tests/Integration/[Name]Tests.cs
 
 ### Implementation for User Story 2
 
-- [ ] T020 [P] [US2] Create [Entity] model in src/models/[entity].py
-- [ ] T021 [US2] Implement [Service] in src/services/[service].py
-- [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T023 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T031 [P] [US2] Create [Entity] model in backend/src/[path]/[Entity].cs
+- [ ] T032 [US2] Implement [Service] in backend/src/[path]/[Service].cs
+- [ ] T033 [US2] Implement FastEndpoint for [endpoint/feature] in backend/src/[path]/[Endpoint].cs
+- [ ] T034 [US2] Integrate with User Story 1 components (if needed)
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
@@ -129,14 +142,14 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Tests for User Story 3 (OPTIONAL - only if tests requested) ⚠️
 
-- [ ] T024 [P] [US3] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T025 [P] [US3] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T035 [P] [US3] Contract test for [endpoint] in backend/tests/Contract/[Name]Tests.cs
+- [ ] T036 [P] [US3] xUnit/Testcontainers integration test for [user journey] in backend/tests/Integration/[Name]Tests.cs
 
 ### Implementation for User Story 3
 
-- [ ] T026 [P] [US3] Create [Entity] model in src/models/[entity].py
-- [ ] T027 [US3] Implement [Service] in src/services/[service].py
-- [ ] T028 [US3] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T037 [P] [US3] Create [Entity] model in backend/src/[path]/[Entity].cs
+- [ ] T038 [US3] Implement [Service] in backend/src/[path]/[Service].cs
+- [ ] T039 [US3] Implement FastEndpoint for [endpoint/feature] in backend/src/[path]/[Endpoint].cs
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -154,7 +167,16 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX Code cleanup and refactoring
 - [ ] TXXX Performance optimization across all stories
 - [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
-- [ ] TXXX Security hardening
+- [ ] TXXX Security hardening, rate-limit review, and untrusted-content validation
+- [ ] TXXX Accessibility pass for keyboard access, labels, and validation messages
+- [ ] TXXX API contract review for pagination defaults/max limits, UTC dates, IDs, and cacheability
+- [ ] TXXX Migration review for rollback/mitigation and environment seed/reference data
+- [ ] TXXX Swagger review: `/swagger` works in development and is disabled in production
+- [ ] TXXX Neon review: low max connections, pooling enabled, short-lived DbContexts
+- [ ] TXXX File storage review: Cloudflare R2 for hosted environments, MinIO for local/tests, Postgres metadata only
+- [ ] TXXX Verify Sonar PR scan passes
+- [ ] TXXX Verify Codecov reports at least 95% coverage for relevant changed/added files
+- [ ] TXXX Confirm pull request scope is a focused vertical slice or justified cross-cutting change
 - [ ] TXXX Run quickstart.md validation
 
 ---

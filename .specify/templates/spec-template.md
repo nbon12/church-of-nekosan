@@ -100,6 +100,29 @@
 - **[Entity 1]**: [What it represents, key attributes without implementation]
 - **[Entity 2]**: [What it represents, relationships to other entities]
 
+### Constitution Requirements *(mandatory when applicable)*
+
+- **Tenant boundary**: [Which entities are religion-scoped and how `religion_id` or
+  equivalent tenant boundary applies]
+- **Authorization**: [Which religion membership/role is required for each protected action]
+- **Ownership and moderation**: [Who owns user-generated content and what moderation state or
+  audit trail applies]
+- **API contract**: [Response shape, error shape, pagination defaults/max limits, UTC
+  timestamps, ID format, and breaking-change notes]
+- **API implementation and docs**: [FastEndpoints endpoint requirements; Swagger/OpenAPI
+  behavior via Swashbuckle; confirm `/swagger` only exists in development and is disabled
+  in production]
+- **Database/runtime**: [Strict migrations, idempotent startup migrations in Cloud Run, Neon
+  low max connections, pooling, and short-lived DbContext expectations]
+- **File storage**: [If files are involved, which objects go to Cloudflare R2, what metadata
+  remains in PostgreSQL, and how MinIO covers local Docker Compose/tests]
+- **Security and abuse controls**: [Rate limits, untrusted input handling, sensitive event logs,
+  and auditability requirements]
+- **Accessibility**: [Keyboard access, labels, validation messages, and WCAG 2.1 AA targets]
+- **Quality gates**: [Relevant files requiring 95% coverage, Sonar static analysis expectations,
+  xUnit/.NET Testcontainers expectations, Serilog logging expectations, and focused
+  vertical-slice or justified cross-cutting PR scope]
+
 ## Success Criteria *(mandatory)*
 
 <!--

@@ -1,50 +1,396 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+==================
+Version change: 1.3.0 -> 1.4.0
+Modified principles: Added .NET API framework, Swagger/OpenAPI, migration,
+  Neon connection management, testing, and logging requirements.
+Added sections: None in this amendment.
+Removed sections: None in this amendment.
+Templates requiring updates:
+  .specify/templates/plan-template.md updated (API/runtime/testing gates)
+  .specify/templates/spec-template.md updated (Swagger/API implementation prompt)
+  .specify/templates/tasks-template.md updated (FastEndpoints, Swagger, migrations,
+    Neon pooling, xUnit/Testcontainers, Serilog task prompts)
+Follow-up TODOs: None
+-->
 
-## Core Principles
+# Church of Nekosan Constitution
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+**Version**: 1.4.0 | **Ratified**: 2026-05-01 | **Last Amended**: 2026-05-01
+**Authors**: Project maintainers
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+## 1. Project Purpose
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+This project provides **Church of Nekosan**, a web application that lets people **create
+and participate in their own religions** (communities, doctrines, and related content) - not
+property or HOA management. All features MUST align with:
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+- Security, privacy, and strong authentication for all user types.
+- Consistency and predictability of API behavior.
+- Maintainability and scalability of code.
+- Accessibility and responsiveness across devices.
+- **Multi-membership**: a single user MAY belong to **multiple** religions; the data model
+  and APIs MUST support this without ambiguity.
+- User-generated religious content MUST have clear ownership and moderation rules.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+## 2. Technology Stack
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+All implementations MUST conform to the following:
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- **Frontend**: Angular, hosted on **Cloudflare Pages**.
+- **Backend**: **.NET** REST API using **FastEndpoints** for all application endpoints
+  (HTTP verbs: GET, POST, PUT, PATCH, DELETE as appropriate).
+- **Database**: **PostgreSQL**, single logical database with **shared tables** (no per-tenant
+  database silos for religions unless explicitly amended).
+- **Database hosting**: **Neon** PostgreSQL with **scale-to-zero** in non-production and
+  production as configured; separate Neon databases per environment (see section 10).
+- **Authentication / authorization**: **Auth0** (all user types and roles; replaces any prior
+  Okta assumptions).
+- **Containers**: **All backend services MUST be Dockerized**. Images MUST be published to
+  **Docker Hub** (organization/repo naming per project standards).
+- **Backend runtime**: Containers deployed to **Google Cloud Run**, configured to **scale to
+  zero**; **cold start latency is acceptable**.
+- **Edge / perimeter**: **Cloudflare** MUST sit in front of public traffic for **DDoS
+  protection**, **rate limiting**, **bot filtering**, **traffic filtering**, and **edge caching**
+  where appropriate - including **in front of the backend** API surface exposed to clients.
+- **CI/CD**: **GitHub Actions**; deployments MUST run automatically on merges to **`main`**
+  (with environment promotion rules as defined in pipeline configuration).
+- **Testing**: Unit tests, integration tests, and UI tests per the Spec Kit Testing
+  Constitution below.
+- **API documentation**: **Swashbuckle** MUST generate OpenAPI and Swagger UI for .NET APIs
+  in development only.
+- **File storage**: If file/blob storage is added, hosted environments MUST use
+  **Cloudflare R2**. Local Docker Compose and local/CI tests MUST use **MinIO** to simulate
+  object storage behavior.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## 3. Tenancy, Data, and Product Invariants
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Every religion-scoped row MUST include a `religion_id` or equivalent tenant boundary.
+- Shared tables MUST avoid accidental global queries. Queries that intentionally cross
+  religions MUST document the reason, authorization model, and expected result scope.
+- Cross-religion access MUST be denied by default.
+- A user MAY belong to multiple religions.
+- A religion MUST have at least one owner/admin at all times.
+- User-generated religious content MUST identify its owner, religion scope, visibility,
+  and moderation state where applicable.
+- Schema changes MUST be represented as migrations.
+- Migrations MUST be tested against PostgreSQL.
+- Database changes MUST use strict migrations; manual database edits are not allowed.
+- Cloud Run startup MUST apply migrations idempotently and safely.
+- Destructive migrations require an explicit rollback or mitigation plan.
+- Seed and reference data MUST be handled predictably per environment.
+- IDs SHOULD use a consistent format across APIs and storage; UUIDs are preferred unless
+  a feature plan documents a better fit.
+- Dates and times MUST be stored and exposed in UTC unless a field explicitly represents
+  a user-entered local date/time concept.
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+## 4. Backend Principles
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+### Statelessness
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- APIs MUST remain **stateless**; no reliance on in-process session state for correctness.
+- **All persistent state MUST be stored in PostgreSQL** (and external durable services
+  explicitly approved in plan/spec if added later).
+- Function and handler design MUST minimize unnecessary side effects; prefer pure functions
+  where practical.
+
+### Endpoint implementation
+
+- Application API endpoints MUST be implemented with **FastEndpoints**.
+- MVC controllers MUST NOT be introduced for application endpoints unless a feature plan
+  documents a specific compatibility reason and an amendment approves it.
+
+### Swagger and OpenAPI
+
+- **Swashbuckle** MUST generate OpenAPI documentation and Swagger UI for the .NET API in
+  development environments.
+- Swagger UI MUST be available at `/swagger` in development to support debugging, auth-flow
+  trials, bug reproduction, and shareable diagnostic links.
+- Swagger and its OpenAPI endpoint MUST be disabled entirely in production.
+- Swagger documentation MUST be generated from the implemented API endpoints and kept aligned
+  with API contracts.
+
+### Functional paradigm
+
+- Prefer **functional design** where appropriate (immutable DTOs, explicit inputs/outputs,
+  composition).
+- Use factories to create test data and setup relationships; factories MUST NOT modify objects
+  they did not create.
+- Application services MAY coordinate side effects and transactional boundaries.
+
+### Error handling
+
+- A **global exception handler** MUST catch unhandled errors and map them to HTTP responses.
+- APIs MUST return **consistent, meaningful error response shapes** (stable codes/types for
+  clients).
+- In **developer** environments, responses MAY include detailed error messages for debugging.
+- In **production**, responses MUST **NOT** leak stack traces, internal paths, or other
+  **system information**; use generic client-safe messages and log details server-side only.
+
+### Pagination
+
+- Every endpoint that returns a **collection** MUST support pagination via **`limit`** and
+  **`offset`** query parameters (unless superseded by a documented cursor standard in a
+  future amendment; until then, limit/offset is mandatory).
+- Collection endpoints MUST document the default `limit` and maximum allowed `limit`.
+
+## 5. API Contract Standards
+
+- API responses MUST use a consistent envelope or a documented response shape.
+- Error responses MUST use the same documented shape across endpoints.
+- Breaking API changes require contract updates and migration notes.
+- Contracts MUST document collection pagination, default `limit`, maximum `limit`,
+  authentication requirements, authorization rules, and cacheability.
+
+## 6. Frontend Principles
+
+### Responsiveness
+
+The UI MUST function and render correctly at:
+
+- Phone widths (e.g., iPhone-class)
+- Tablet widths
+- Desktop widths
+
+### Consistency
+
+- UI components MUST follow a consistent design system and Angular conventions.
+- User flows MUST be validated against backend **API contracts**; breaking contract changes
+  require coordinated releases or versioning.
+- Static assets SHOULD be cacheable with hashed filenames.
+- UI SHOULD target WCAG 2.1 AA where practical.
+- Forms, navigation, dialogs, and religious content creation flows MUST be
+  keyboard-accessible.
+- Meaningful labels and validation messages are required.
+
+## 7. Security & Authentication
+
+- Auth0 provides identity and token validation.
+- All protected endpoints and UI actions MUST enforce **Auth0** authentication.
+- Application authorization is enforced server-side based on the authenticated user,
+  religion membership, and role in the target religion.
+- Authorization MUST always check both the authenticated user and their membership/role
+  in the target religion.
+- Authorization MUST distinguish roles appropriate to the product (e.g., religion creator,
+  owner/admin, member, moderator, platform operator) and MUST enforce least privilege.
+- Frontend authorization checks are UX-only and MUST NOT be trusted for enforcement.
+- Backend authorization policies MUST be covered by integration tests.
+- Sensitive data MUST be encrypted **in transit** (TLS end-to-end) and **at rest** per
+  provider capabilities (Neon, Cloud Run, secrets management).
+- APIs MUST NOT return more data than necessary for the authenticated principal and context.
+- User-generated content MUST be treated as untrusted input.
+- Security-sensitive events MUST be logged, including login-linked identity changes,
+  membership changes, role changes, deletes, and publish/unpublish actions.
+- Moderation and admin actions SHOULD be auditable.
+- Rate limiting MUST apply to auth-adjacent, content creation, invite, and public discovery
+  endpoints.
+
+## 8. Operations, Secrets, and Data Lifecycle
+
+- Secrets MUST NOT be committed.
+- Environment-specific configuration MUST come from environment variables or managed secret
+  stores.
+- Dev, Staging, and Prod secrets MUST be isolated.
+- Docker images MUST NOT bake in secrets.
+- Backend services MUST emit structured JSON logs.
+- Request correlation IDs SHOULD be propagated through API logs.
+- Health/readiness endpoints SHOULD exist for Cloud Run services.
+- Production errors MUST be logged with enough detail to debug without leaking details to
+  clients.
+- Because Neon is the hosted PostgreSQL provider, database access MUST use low maximum
+  connection counts, pooling enabled, and short-lived DbContext instances.
+- File/blob storage, if introduced, MUST store binary objects in Cloudflare R2 for hosted
+  environments and MUST use MinIO in local Docker Compose/test environments.
+- PostgreSQL MUST store file metadata, ownership, tenant scope, and references, not large
+  binary file payloads.
+- API responses MUST only be cached when explicitly safe.
+- Authenticated or user-specific responses MUST NOT be edge-cached unless carefully keyed
+  and justified in the feature plan.
+
+## 9. Quality & Code Standards
+
+### Backend
+
+- Adhere to .NET naming conventions and team code style.
+- Backend services MUST use **Serilog** for structured logging.
+- New logic MUST have **unit tests**; persistence and integrations MUST have **integration
+  tests** (PostgreSQL, see testing constitution).
+- **Docker Compose** for local development MUST approximate production: **a running
+  PostgreSQL service MUST be part of Compose** so local and CI test runs use realistic DB
+  semantics.
+
+### Frontend
+
+- Follow Angular best practices and linting; component and service unit tests are required
+  for non-trivial behavior.
+
+### CI/CD
+
+- Automated checks MUST enforce linting and tests before merge where configured.
+- Pull requests MUST pass static code analysis via **Sonar** before merge.
+- A **GitHub Actions** workflow MUST kick off the Sonar scan for pull requests.
+- Pull requests MUST publish Codecov results through **GitHub Actions**.
+- Code coverage MUST be at least **95%** for all relevant files changed or added by a
+  pull request.
+- Pipelines MUST deploy **Dev / Staging / Prod** with **isolated** Neon databases and
+  **isolated** Cloud Run services (or equivalent environment separation).
+
+## 10. Infrastructure & Environments
+
+- **Dev**, **Staging**, and **Prod** MUST use **separate** PostgreSQL databases and **separate**
+  Cloud Run services (and separate Auth0 configuration as applicable).
+- **Cloudflare** configuration MUST align per environment (Pages for frontend; edge rules for
+  API protection and caching in front of backend endpoints).
+- **Local development**: `docker-compose` (or successor) MUST bring up dependencies so that
+  developers and automated tests can run against a **real PostgreSQL** instance analogous to
+  production semantics.
+
+## 11. Governance & Amendments
+
+- Changes to this constitution MUST be reviewed and approved like any architectural decision
+  record affecting the whole project.
+- Pull requests SHOULD be focused on vertical slices that deliver independently testable
+  increments. Horizontal pull requests are allowed for cross-cutting infrastructure,
+  quality, security, or refactoring work. Broad mixed-scope pull requests MUST be split
+  or explicitly justified.
+- The project MUST be built incrementally and iteratively; implementation plans MUST NOT
+  attempt to deliver unrelated product surface area all at once.
+- Each amendment MUST document rationale, author, and version bump per semantic versioning:
+  - **MAJOR**: Breaking governance or removal/redefinition of non-negotiable rules.
+  - **MINOR**: New principle, section, or materially expanded guidance.
+  - **PATCH**: Clarifications, wording, typos, non-semantic refinements.
+- Prior versions SHOULD be retained in version control history for auditability.
+
+---
+
+# Spec Kit Testing Constitution
+
+(.NET + PostgreSQL, transaction-per-test isolation)
+
+## Purpose
+
+This constitution defines rules for automated tests that use **xUnit** and **.NET
+Testcontainers** for containerized dependencies. Tests are:
+
+- **Deterministic** - repeatable and order-independent
+- **Isolated** - test data does not leak across tests
+- **Realistic** - PostgreSQL with production-like semantics
+- **Scalable** - maintainable as the system and team grow
+
+It applies to unit, repository, business-process, and end-to-end tests.
+
+## 1. Core Definitions
+
+### 1.1 Business process
+
+A **business process** is a named operation that coordinates domain rules, state transitions,
+and side effects to achieve an outcome. It typically lives in an application service or use
+case, may span repositories, and may emit events or notifications.
+
+**Examples:** `CreateReligion`, `InviteMember`, `PublishDoctrine`  
+**Not a business process:** repository CRUD, trivial mapping, or pure domain queries with no
+orchestration.
+
+### 1.2 Repository
+
+A **repository** abstracts persistence: CRUD, queries, projections, and transaction boundaries
+for stored data. Repositories are not business processes and are tested separately.
+
+## 2. Guiding principles
+
+### 2.1 Universal isolation
+
+All tests that touch the database MUST run inside a PostgreSQL **transaction that rolls back**
+after the test (or use an equivalent pattern approved in writing). This ensures isolation,
+safe parallelism, and no cross-test contamination.
+
+**Example (C# + EF Core):**
+
+```csharp
+await using var transaction = await dbContext.Database.BeginTransactionAsync();
+// arrange + act + assert
+await transaction.RollbackAsync();
+```
+
+### 2.2 PostgreSQL usage
+
+Persistence-related tests MUST use **PostgreSQL**. In-memory providers MUST NOT replace
+PostgreSQL for integration or repository tests.
+
+Integration tests MUST use **.NET Testcontainers** to spin up Docker containers for
+PostgreSQL and other required local dependencies.
+
+### 2.3 Factories
+
+Factories declare **valid data** for tests and MUST NOT embed business rules or conditional
+side effects.
+
+**Allowed:** explicit field values, required FKs, defaults.  
+**Prohibited:** branching domain logic inside factories that changes real system behavior.
+
+### 2.4 Test-first (red-green)
+
+Tests MUST be written **before** implementation where this constitution applies to a task.
+
+- Tests MUST be traceable to specification acceptance criteria before implementation begins.
+- Non-compiling tests MAY be temporarily commented with a clear path to restore them.
+- Implementation MUST proceed in **red -> green** cycles until tests pass.
+
+## 3. Repository test constitution
+
+- Repository tests MUST use per-test transaction isolation.
+- Required rows MUST be created in-test or via factories.
+- Assertions focus on **structural** correctness: CRUD, constraints, query shapes - not full
+  business outcomes.
+
+## 4. Business-process test constitution
+
+- Business-process tests MUST use per-test transaction isolation.
+- Each test builds minimal valid domain state (factories), without calling unrelated processes
+  unless the scenario is explicitly end-to-end.
+- Assertions target **business outcomes**, not repository internals.
+
+## 5. End-to-end test constitution
+
+- Few in number; may span multiple processes and real infrastructure boundaries where
+  justified.
+- Still require deterministic data setup/teardown policies.
+- Focus on **workflow** correctness, not low-level SQL.
+
+## 6. Cross-cutting rules
+
+- **Order independence**, **repeatability**, **single-reason failures**, **data ownership** by
+  each test, and **production faithfulness** for PostgreSQL semantics.
+
+## 7. Recommended folder layout
+
+```text
+spec_kit/
+  testing/
+    constitution.md             # Optional modular copy or supplement
+    repository.constitution.md
+    business_process.constitution.md
+    end_to_end.constitution.md
+  factories/
+    UserFactory.cs
+    ReligionFactory.cs
+  fixtures/
+    TestDatabaseFixture.cs
+  migrations/
+    (EF Core / SQL migrations as owned by the backend)
+```
+
+## 8. Strategic outcome
+
+- **Repository tests:** persistence correctness without domain coupling
+- **Business-process tests:** domain behavior without unrelated orchestration
+- **End-to-end tests:** full workflows, sparingly
+- **All tests:** isolated, deterministic, PostgreSQL-faithful, safe for parallel execution
+
+## 9. Completion gate
+
+Implementation for a feature or task MUST NOT be considered complete until:
+
+- **Backend integration tests** run locally (or in CI) and **all pass**, and
+- **Frontend unit tests** (Angular components/services as applicable) run locally (or in CI)
+  and **all pass**.

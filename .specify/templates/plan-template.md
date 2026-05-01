@@ -31,7 +31,17 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+Verify compliance with `.specify/memory/constitution.md` (Church of Nekosan + Spec Kit Testing Constitution):
+
+- **Stack**: Angular on Cloudflare Pages; .NET API in Docker on Cloud Run (scale to zero); FastEndpoints for application endpoints; Swashbuckle/OpenAPI/Swagger UI in development only; PostgreSQL on Neon (scale to zero, shared tables); Auth0; images on Docker Hub; Cloudflare in front of API for DDoS, rate limits, bot/traffic filtering, edge caching.
+- **Tenancy / data**: Religion-scoped rows include `religion_id` or equivalent tenant boundary; cross-religion access denied by default; global/shared-table queries explicitly justified; strict migrations cover schema changes; no manual DB edits; destructive changes include rollback/mitigation; Cloud Run startup migrations are idempotent.
+- **Auth / security**: Auth0 validates identity; server-side authorization checks authenticated user plus religion membership/role; frontend checks are UX-only; untrusted user content is validated/sanitized; sensitive events and moderation/admin actions are logged/auditable.
+- **APIs**: Stateless; persistent state in Postgres only; collection endpoints include `limit` and `offset` with documented default/max; consistent response and error shapes; UTC timestamps; consistent IDs; breaking changes update contracts and migration notes.
+- **Environments / ops**: Dev / Staging / Prod use separate Neon DBs, Cloud Run services, and secrets; local `docker-compose` includes PostgreSQL and MinIO if file storage is used; no committed or baked-in secrets; Serilog structured JSON logs, correlation IDs, health/readiness endpoints; Neon uses low max connections, pooling, and short-lived DbContext instances.
+- **File storage**: If file/blob storage is introduced, hosted environments use Cloudflare R2; local Docker Compose and local/CI tests use MinIO; PostgreSQL stores metadata/references, not large binary payloads.
+- **Caching / edge**: API responses cached only when explicitly safe; authenticated/user-specific responses not edge-cached unless keyed and justified; static assets use hashed filenames where practical.
+- **Quality / UX**: Functional style where appropriate; factories test-only without business rules; xUnit and .NET Testcontainers for backend tests; test-first and completion gate (integration + Angular unit tests passing); UI targets WCAG 2.1 AA where practical and key flows are keyboard-accessible.
+- **PR gates / delivery**: Pull requests are focused vertical slices or justified horizontal cross-cutting changes; Sonar static analysis runs via GitHub Actions and passes on PRs; Codecov runs via GitHub Actions on PRs; relevant changed/added files meet 95% coverage.
 
 ## Project Structure
 
