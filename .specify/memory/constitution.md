@@ -1,20 +1,21 @@
 <!--
 Sync Impact Report
 ==================
-Version change: 1.5.0 -> 1.6.0
-Modified principles: Added parallel-safe and rerun-safe test requirements.
+Version change: 1.7.0 -> 1.8.0
+Modified principles: Added Sentry requirements for error tracking, performance
+  visibility, and trace context across frontend and backend.
 Added sections: None in this amendment.
 Removed sections: None in this amendment.
 Templates requiring updates:
-  .specify/templates/plan-template.md updated (parallel/rerun-safe testing gate)
-  .specify/templates/spec-template.md updated (parallel/rerun-safe test prompt)
-  .specify/templates/tasks-template.md updated (parallel/rerun-safe test task prompts)
+  .specify/templates/plan-template.md updated (Sentry observability gate)
+  .specify/templates/spec-template.md updated (Sentry observability prompt)
+  .specify/templates/tasks-template.md updated (Sentry setup/review task prompts)
 Follow-up TODOs: None
 -->
 
 # Church of Nekosan Constitution
 
-**Version**: 1.6.0 | **Ratified**: 2026-05-01 | **Last Amended**: 2026-05-01
+**Version**: 1.8.0 | **Ratified**: 2026-05-01 | **Last Amended**: 2026-05-01
 **Authors**: Project maintainers
 
 ## 1. Project Purpose
@@ -55,6 +56,8 @@ All implementations MUST conform to the following:
   (with environment promotion rules as defined in pipeline configuration).
 - **Testing**: Unit tests, integration tests, and UI tests per the Spec Kit Testing
   Constitution below.
+- **Observability**: **Sentry** MUST be used for error tracking, performance visibility, and
+  trace context across frontend and backend services.
 - **API documentation**: **Swashbuckle** MUST generate OpenAPI and Swagger UI for .NET APIs
   in development only.
 - **File storage**: If file/blob storage is added, hosted environments MUST use
@@ -192,6 +195,12 @@ The UI MUST function and render correctly at:
 - Docker images MUST NOT bake in secrets.
 - Backend services MUST emit structured JSON logs.
 - Request correlation IDs SHOULD be propagated through API logs.
+- Sentry MUST be configured in both the Angular frontend and .NET backend for error tracking
+  and performance visibility.
+- Sentry trace context MUST propagate across frontend requests and backend handling so a
+  user-facing issue can be followed through the full request path.
+- Sentry events MUST include environment and release identifiers and MUST NOT capture secrets
+  or sensitive user content.
 - Health/readiness endpoints SHOULD exist for Cloud Run services.
 - Production errors MUST be logged with enough detail to debug without leaking details to
   clients.
@@ -221,6 +230,12 @@ The UI MUST function and render correctly at:
 
 - Follow Angular best practices and linting; component and service unit tests are required
   for non-trivial behavior.
+- Angular unit tests MUST use **Jasmine** and **Karma**.
+- Angular component tests MUST use **Angular Testing Library**.
+- Frontend browser tests MUST use **Playwright** where browser automation is required outside
+  the end-to-end suite.
+- End-to-end tests MUST use **Cypress**.
+- **Storybook** MUST be used for component stories and visual regression testing.
 
 ### CI/CD
 
@@ -341,7 +356,7 @@ Tests MUST be written **before** implementation where this constitution applies 
 
 ### 2.5 Data-varied tests with Theories
 
-Tests that validate the same behavior across multiple input values, roles, religions,
+Tests that validate the same behavior across multiple input values, roles,
 pagination boundaries, authorization states, validation cases, or error cases MUST use
 xUnit **Theories** with explicit test data (`InlineData`, `MemberData`, or `ClassData`).
 
@@ -405,5 +420,5 @@ spec_kit/
 Implementation for a feature or task MUST NOT be considered complete until:
 
 - **Backend integration tests** run locally (or in CI) and **all pass**, and
-- **Frontend unit tests** (Angular components/services as applicable) run locally (or in CI)
-  and **all pass**.
+- **Frontend unit, component, Playwright, Cypress, and Storybook visual regression tests**
+  run locally (or in CI) where applicable and **all pass**.

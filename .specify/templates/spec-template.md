@@ -118,11 +118,16 @@
   remains in PostgreSQL, and how MinIO covers local Docker Compose/tests]
 - **Security and abuse controls**: [Rate limits, untrusted input handling, sensitive event logs,
   and auditability requirements]
+- **Observability**: [Sentry error tracking, performance visibility, trace context across
+  frontend/backend, environment/release tags, and sensitive-data exclusions]
 - **Accessibility**: [Keyboard access, labels, validation messages, and WCAG 2.1 AA targets]
 - **Quality gates**: [Relevant files requiring 95% coverage, Sonar static analysis expectations,
   xUnit/.NET Testcontainers expectations, Theory data variations to cover, how tests remain
   safe with parallel tests and prior test-run artifacts, Serilog logging expectations, and
   focused vertical-slice or justified cross-cutting PR scope]
+- **Frontend testing**: [Jasmine/Karma unit tests, Angular Testing Library component tests,
+  Playwright browser tests when applicable, Cypress E2E coverage, and Storybook visual
+  regression expectations]
 
 ## Success Criteria *(mandatory)*
 
