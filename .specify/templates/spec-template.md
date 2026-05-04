@@ -123,8 +123,9 @@
 - **Accessibility**: [Keyboard access, labels, validation messages, and WCAG 2.1 AA targets]
 - **Quality gates**: [Relevant files requiring 95% coverage, Sonar static analysis expectations,
   xUnit/.NET Testcontainers expectations, Theory data variations to cover, how tests remain
-  safe with parallel tests and prior test-run artifacts, Serilog logging expectations, and
-  focused vertical-slice or justified cross-cutting PR scope]
+  safe with parallel tests and prior test-run artifacts, Serilog logging expectations,
+  Repowise documentation refresh/regeneration for PR delivery, and focused vertical-slice or
+  justified cross-cutting PR scope]
 - **Frontend testing**: [Jasmine/Karma unit tests, Angular Testing Library component tests,
   Playwright browser tests when applicable, Cypress E2E coverage, and Storybook visual
   regression expectations]

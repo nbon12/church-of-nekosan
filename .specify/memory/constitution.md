@@ -1,21 +1,21 @@
 <!--
 Sync Impact Report
 ==================
-Version change: 1.7.0 -> 1.8.0
-Modified principles: Added Sentry requirements for error tracking, performance
-  visibility, and trace context across frontend and backend.
+Version change: 1.8.0 -> 1.9.0
+Modified principles: Added Repowise — pull requests must refresh Repowise-generated
+  repository documentation so indexed docs stay aligned with the codebase.
 Added sections: None in this amendment.
 Removed sections: None in this amendment.
 Templates requiring updates:
-  .specify/templates/plan-template.md updated (Sentry observability gate)
-  .specify/templates/spec-template.md updated (Sentry observability prompt)
-  .specify/templates/tasks-template.md updated (Sentry setup/review task prompts)
+  .specify/templates/plan-template.md updated (PR gate / constitution check)
+  .specify/templates/spec-template.md updated (quality gates prompt)
+  .specify/templates/tasks-template.md updated (Repowise review task prompt)
 Follow-up TODOs: None
 -->
 
 # Church of Nekosan Constitution
 
-**Version**: 1.8.0 | **Ratified**: 2026-05-01 | **Last Amended**: 2026-05-01
+**Version**: 1.9.0 | **Ratified**: 2026-05-01 | **Last Amended**: 2026-05-03
 **Authors**: Project maintainers
 
 ## 1. Project Purpose
@@ -60,6 +60,10 @@ All implementations MUST conform to the following:
   trace context across frontend and backend services.
 - **API documentation**: **Swashbuckle** MUST generate OpenAPI and Swagger UI for .NET APIs
   in development only.
+- **Repository intelligence docs**: **Repowise** indexes the codebase and emits documentation
+  in repository-defined marker regions (per project Repowise/MCP configuration). Pull requests
+  MUST include regenerated or updated Repowise outputs in those regions so indexed documentation,
+  ownership, architectural decisions, and related signals stay accurate.
 - **File storage**: If file/blob storage is added, hosted environments MUST use
   **Cloudflare R2**. Local Docker Compose and local/CI tests MUST use **MinIO** to simulate
   object storage behavior.
@@ -243,6 +247,9 @@ The UI MUST function and render correctly at:
 - Pull requests MUST pass static code analysis via **Sonar** before merge.
 - A **GitHub Actions** workflow MUST kick off the Sonar scan for pull requests.
 - Pull requests MUST publish Codecov results through **GitHub Actions**.
+- Pull requests MUST include updates to **Repowise**-generated content (run the project’s
+  Repowise workflow and commit refreshed outputs in Repowise-maintained regions; no-op if
+  nothing changed) so repository intelligence documentation does not drift from merged code.
 - Code coverage MUST be at least **95%** for all relevant files changed or added by a
   pull request.
 - Pipelines MUST deploy **Dev / Staging / Prod** with **isolated** Neon databases and
