@@ -193,6 +193,7 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX API contract review for pagination defaults/max limits, UTC dates, IDs, and cacheability
 - [ ] TXXX Migration review for rollback/mitigation and environment seed/reference data
 - [ ] TXXX Swagger review: `/swagger` works in development and is disabled in production
+- [ ] TXXX Repowise review: PR includes regenerated or confirmed-unchanged Repowise outputs in marker regions; indexed docs match merged code
 - [ ] TXXX Neon review: low max connections, pooling enabled, short-lived DbContexts
 - [ ] TXXX File storage review: Cloudflare R2 for hosted environments, MinIO for local/tests, Postgres metadata only
 - [ ] TXXX Verify Sonar PR scan passes
