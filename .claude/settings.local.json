@@ -6,7 +6,23 @@
       "Bash(tar -x -O churchofnekosan/chats/chat1.md)",
       "Bash(tar -t)",
       "Bash(grep -v \"/$\")",
-      "Bash(tar -x -O \"churchofnekosan/project/Wireframes.html\")"
+      "Bash(tar -x -O \"churchofnekosan/project/Wireframes.html\")",
+      "WebFetch(domain:claude.ai)",
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "Read(//private/tmp/**)",
+      "Bash(mkdir -p nekohoa-wireframes)",
+      "Bash(unzip -o \"/Users/nicholasbonilla/Downloads/HOA Management CRM-handoff.zip\" -d /tmp/nekohoa-wireframes)",
+      "Read(//tmp/**)",
+      "Bash(cd /Users/nicholasbonilla/Downloads && ls -la \"HOA Management CRM-handoff.zip\")",
+      "Bash(npm --version)",
+      "Bash(npx @angular/cli version)",
+      "Bash(npx @angular/cli new neko-hoa --routing --style=scss --skip-git --no-interactive)",
+      "Bash(npx ng *)",
+      "Bash(grep -A 12 \"FAILED$\")",
+      "Bash(echo \"PID=$!\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:4300/)",
+      "Bash(break)",
+      "mcp__Claude_Preview__preview_start"
     ]
   }
 }

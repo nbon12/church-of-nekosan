@@ -21,8 +21,7 @@ Follow-up TODOs: None
 ## 1. Project Purpose
 
 This project provides **Church of Nekosan**, a web application that lets people **create
-and participate in their own religions** (communities, doctrines, and related content) - not
-property or HOA management. All features MUST align with:
+and participate in their own religions** (communities, doctrines, and related content). All features MUST align with:
 
 - Security, privacy, and strong authentication for all user types.
 - Consistency and predictability of API behavior.
